@@ -114,6 +114,7 @@ export function createGamingRuntime(
       }
       const messages: AgentMessage[] = [];
       let error: string | undefined;
+      let contextTokens: number | undefined;
       for (const entry of view.entries) {
         if (
           entry.kind === "gaming.input" &&
@@ -127,6 +128,8 @@ export function createGamingRuntime(
         for (const message of entry.model ?? []) {
           if (message.role === "assistant") {
             messages.push(assistant(String(entry.id), message));
+            if (message.stopReason !== "error" && message.stopReason !== "aborted")
+              contextTokens = message.usage.totalTokens;
             error =
               message.stopReason === "error"
                 ? (message.errorMessage ??
@@ -145,6 +148,7 @@ export function createGamingRuntime(
         unavailableModels,
         busy: Boolean(live?.run),
         messages: messages.slice(-100),
+        contextTokens,
         error,
       };
     } finally {

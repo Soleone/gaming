@@ -77,6 +77,8 @@ export const agentSnapshotSchema = z.object({
   unavailableModels: z.array(z.string()),
   busy: z.boolean(),
   error: z.string().optional(),
+  /** Tokens the conversation's context held after the last reply. */
+  contextTokens: z.number().optional(),
   messages: z.array(
     z.object({
       id: z.string(),

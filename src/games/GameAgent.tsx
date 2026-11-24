@@ -530,6 +530,7 @@ export function GameAgent({
         model={
           choice && snapshot ? { name: choice.name, thinking: snapshot.thinkingLevel } : undefined
         }
+        contextTokens={snapshot?.contextTokens}
         modelPicker={
           snapshot && choice ? (
             <div className="grid min-w-0 grid-cols-1 gap-3">
