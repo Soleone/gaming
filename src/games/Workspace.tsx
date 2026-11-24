@@ -190,6 +190,7 @@ export default function Workspace({
           onPromptChange={setPrompt}
           onSave={saveResearch}
           onEdit={editResearch}
+          onOpenGame={(id) => onEdit(id)}
         />
       }
     >

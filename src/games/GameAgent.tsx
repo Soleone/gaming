@@ -11,13 +11,19 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  Gamepad2,
   ImageOff,
   PenLine,
   RotateCcw,
   Save,
 } from "lucide-react";
 import { z } from "zod";
-import { AgentModelFields, AgentPanel, type AgentTool } from "@/components/soleone/agent";
+import {
+  AgentModelFields,
+  AgentPanel,
+  type AgentReferences,
+  type AgentTool,
+} from "@/components/soleone/agent";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -237,6 +243,7 @@ export function GameAgent({
   disabled,
   onSave,
   onEdit,
+  onOpenGame,
 }: {
   draft: GameDraft | null;
   games: Game[];
@@ -249,6 +256,7 @@ export function GameAgent({
     cover: string | undefined,
     draftId: string | null,
   ) => boolean;
+  onOpenGame: (id: string) => void;
 }) {
   const { isMobile, open: dockOpen, openMobile, setOpenMobile } = useSidebar();
   const visible = isMobile ? openMobile : dockOpen;
@@ -586,11 +594,12 @@ export function GameAgent({
                   source: draft.source,
                 }
               : null,
-            collection: games.map((game) => game.title),
+            collection: games.map(({ id, title }) => ({ id, title })),
           });
           if (accepted) retry.current = null;
           return accepted;
         }}
+        references={gameReferences(games, onOpenGame)}
         onStop={() => {
           if (connection && !pending)
             void action({ action: "stop", conversationId: connection.id });
@@ -602,4 +611,18 @@ export function GameAgent({
       </p>
     </div>
   );
+}
+
+/** The `gaming:game/<id>` links the agent writes, as chips that open the game. */
+function gameReferences(games: Game[], open: (id: string) => void): AgentReferences {
+  return (href) => {
+    const id = href.match(/^gaming:game\/([a-z0-9-]+)$/)?.[1];
+    const game = games.find((each) => each.id === id);
+    if (!game) return undefined;
+    return {
+      title: `${game.title} · ${releaseLabel(game.release)}`,
+      icon: <Gamepad2 />,
+      onOpen: () => open(game.id),
+    };
+  };
 }

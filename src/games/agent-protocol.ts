@@ -43,7 +43,9 @@ export const agentRequestSchema = z.discriminatedUnion("action", [
         })
         .strict()
         .nullable(),
-      collection: z.array(z.string().max(160)).max(1000),
+      collection: z
+        .array(z.object({ id: z.string().max(100), title: z.string().max(160) }).strict())
+        .max(1000),
     })
     .strict(),
   z

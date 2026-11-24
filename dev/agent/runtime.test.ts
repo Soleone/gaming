@@ -120,7 +120,7 @@ async function research() {
     requestId: crypto.randomUUID(),
     text: "Find facts and a cover",
     draft: { title: "A game", release: "unknown", source: "" },
-    collection: ["A game"],
+    collection: [{ id: "a-game", title: "A game" }],
   };
   await runtime.execute(request);
   await harness.waitForIdle(BACKGROUND_CONTEXT);
