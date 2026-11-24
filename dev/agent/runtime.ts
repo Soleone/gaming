@@ -99,6 +99,7 @@ export function createGamingRuntime(
                 name: part.name,
                 status,
                 output,
+                arguments: part.arguments,
                 data: result?.details,
                 ...piStep(
                   { name: part.name, arguments: part.arguments ?? {} },

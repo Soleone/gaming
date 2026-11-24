@@ -72,3 +72,47 @@ it("agent.cover: shows candidate tiles beside the selected current cover before 
   expect(html).toContain("Update A game");
   expect(html).toContain("Review in form");
 });
+it("agent.ask: shows a question's options as buttons until a later message answers it", () => {
+  const ask = (id: string, options: string[]): AgentMessage => ({
+    id,
+    role: "assistant",
+    text: "",
+    tools: [
+      {
+        id: `tool-${id}`,
+        name: "ask_user",
+        label: "Asked",
+        status: "complete",
+        arguments: {
+          question: `Question ${id}`,
+          options: options.map((label) => ({ label })),
+          extras: [{ label: "Add tests" }],
+        },
+      },
+    ],
+  });
+  const render = (messages: AgentMessage[]) =>
+    renderToStaticMarkup(
+      <AgentPanel
+        messages={messages}
+        prompt=""
+        onPromptChange={() => {}}
+        busy={false}
+        onSend={async () => true}
+        onStop={() => {}}
+      />,
+    );
+  const open = render([{ id: "1", role: "user", text: "Plan it" }, ask("2", ["Build it", "Wait"])]);
+  expect(open).toContain("Question 2");
+  expect(open).toContain("Add tests");
+  expect(open).not.toMatch(/<button[^>]* disabled=""[^>]*>Build it/);
+  const answered = render([
+    { id: "1", role: "user", text: "Plan it" },
+    ask("2", ["Build it", "Wait"]),
+    { id: "3", role: "user", text: "Build it" },
+  ]);
+  expect(answered).toMatch(/<button[^>]* disabled=""[^>]*>Build it/);
+  const many = render([ask("1", ["One", "Two", "Three", "Four"])]);
+  expect(many).toContain('aria-label="Other answers"');
+  expect(many).not.toContain(">Four<");
+});

@@ -90,6 +90,7 @@ export const agentSnapshotSchema = z.object({
             label: z.string(),
             status: z.enum(["running", "complete", "error"]),
             input: z.string().optional(),
+            arguments: z.record(z.string(), z.unknown()).optional(),
             output: z.string().optional(),
             sources: z
               .array(z.object({ url: z.string(), title: z.string().optional() }))
