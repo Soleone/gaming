@@ -43,8 +43,15 @@
     },
     "source": "https://www.rockstargames.com/VI",
     "hype": 5,
-    "play": "not_played",
-    "review": null
+    "play": "started",
+    "review": {
+      "text": "",
+      "score": 10,
+      "amazing": [],
+      "nice": [],
+      "questionable": [],
+      "terrible": []
+    }
   },
   {
     "id": "ocarina-of-time-remake",
@@ -83,7 +90,7 @@
     },
     "source": "https://pbz.s-game.com/en-US/news/creative-director-letter/",
     "hype": 5,
-    "play": "started",
+    "play": "played",
     "review": {
       "text": "",
       "score": 9,
@@ -1206,8 +1213,10 @@
     "title": "Hollow Knight: Silksong - Sea of Sorrow",
     "cover": "/covers/agent-77ccfc626cbac8cac3a03485.webp",
     "release": {
-      "precision": "year",
-      "year": 2026
+      "precision": "day",
+      "year": 2026,
+      "month": 12,
+      "day": 11
     },
     "source": "https://www.teamcherry.com.au/blog/holiday2025",
     "hype": 5,
@@ -1224,6 +1233,21 @@
     },
     "source": "https://store.steampowered.com/app/1757350/ILL/",
     "hype": 4,
+    "play": "not_played",
+    "review": null
+  },
+  {
+    "id": "e46b082f-ba29-41f3-bf5a-9d0601b35150",
+    "title": "HARK THE GHOUL",
+    "cover": "/covers/agent-5a19acb59999c6480c55d404.webp",
+    "release": {
+      "precision": "day",
+      "year": 2027,
+      "month": 1,
+      "day": 21
+    },
+    "source": "https://steamcommunity.com/app/3058660",
+    "hype": 3,
     "play": "not_played",
     "review": null
   }
