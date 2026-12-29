@@ -1,5 +1,3 @@
-"use client"
-
 import { useId } from "react"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -12,6 +10,17 @@ export type AgentModelChoice = {
   thinking: string
   disabled?: boolean
 }
+
+/** A provider (agent CLI) with its models, or why it isn't available. */
+export type AgentProviderChoice = {
+  id: string
+  label: string
+  models: { id: string; label: string; efforts: string[] }[]
+  error?: string
+}
+
+const DEFAULT = "default"
+const AUTO = "auto"
 
 function Choice({ label, value, options, onChange, disabled }: {
   label: string
@@ -75,6 +84,66 @@ export function AgentModelFields({ models, model, thinking, onChange, disabled =
         }))}
         onChange={(next) => onChange(model, next)}
       />
+    </div>
+  )
+}
+
+/**
+ * Two-tier picker: provider first, then that provider's models and thinking level.
+ * Switching providers resets model and effort to that provider's defaults.
+ */
+export function AgentProviderModelFields({ providers, provider, model, effort, onChange }: {
+  providers: AgentProviderChoice[]
+  provider: string
+  model?: string
+  effort?: string
+  onChange: (next: { provider: string; model?: string; effort?: string }) => void
+}) {
+  const active = providers.find((each) => each.id === provider)
+  const models: AgentModelChoice[] = [
+    { id: DEFAULT, label: "Default", thinkingLevels: [AUTO], thinking: AUTO },
+    ...(active?.models ?? []).map((each) => ({
+      id: each.id,
+      label: each.label,
+      thinkingLevels: [AUTO, ...each.efforts],
+      thinking: AUTO,
+    })),
+  ]
+  return (
+    <div className="flex flex-col gap-3">
+      <Choice
+        label="Provider"
+        value={provider}
+        disabled={!providers.length}
+        options={providers.map((each) => ({
+          value: each.id,
+          label: each.error ? `${each.label} (not available)` : each.label,
+          disabled: Boolean(each.error),
+        }))}
+        onChange={(next) => {
+          if (next !== provider) onChange({ provider: next, model: undefined, effort: undefined })
+        }}
+      />
+      <AgentModelFields
+        models={models}
+        model={model ?? DEFAULT}
+        thinking={effort ?? AUTO}
+        disabled={!providers.length || Boolean(active?.error)}
+        onChange={(nextModel, nextEffort) =>
+          onChange({
+            provider,
+            model: nextModel === DEFAULT ? undefined : nextModel,
+            effort: nextEffort === AUTO ? undefined : nextEffort,
+          })
+        }
+      />
+      <p className="text-xs text-muted-foreground">
+        {!providers.length
+          ? "Asking providers which models they have…"
+          : active?.error
+            ? active.error
+            : "Applies from the next message. Switching providers starts a new chat."}
+      </p>
     </div>
   )
 }
